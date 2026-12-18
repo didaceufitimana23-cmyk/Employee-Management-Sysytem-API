@@ -61,10 +61,10 @@ The login response also returns an `access_token`. In Swagger, click **Authorize
 choose **BearerAuth**, and paste the token value (without the `Bearer` prefix).
 Protected endpoints accept either this Bearer token or the login cookie.
 
-The login page uses the demo admin account:
+The login page uses the admin account:
 
-- Email: `demo.admin@example.com`
-- Password: `Password123!`
+- Email: `admin23@gmail.com`
+- Password: `Admin123!`
 
 It provides buttons for authenticated department `GET`, `POST`, `PATCH`, and
 `DELETE` operations. The complete test creates a temporary department, updates
@@ -90,6 +90,11 @@ Import it to the hosted database before using the API.
 The complete project documentation is available in:
 
 - [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md)
+
+## Current project records
+
+- Company: `RP KIGALI COLLEGE` — ID `2`, status `PENDING`
+- Employee: `Gashema` — ID `3`, department `ICT`, status `ACTIVE`
 
 ## Hosted links
 

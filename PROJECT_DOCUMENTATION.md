@@ -119,6 +119,25 @@ Use this account to test the hosted API:
 
 This account is for demonstration and testing.
 
+## Current project records
+
+The hosted database contains the following records:
+
+| Record | Details |
+| --- | --- |
+| Company | `RP KIGALI COLLEGE` |
+| Company ID | `2` |
+| Registration number | `RP-KIGALI-COLLEGE-001` |
+| Company status | `PENDING` |
+| Company email | `info@rpkigalicollege.example.com` |
+| Employee | `Gashema` |
+| Employee ID | `3` |
+| Department | `ICT` (department ID `7`) |
+| Employee number | `EMP-GASHEMA-ICT-001` |
+| Employee email | `gashema@example.com` |
+| Employee position | `ICT Employee` |
+| Employee status | `ACTIVE` |
+
 ## 6. Swagger testing guide
 
 Open:

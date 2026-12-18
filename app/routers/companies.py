@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -34,7 +34,31 @@ class CompanyStatusPayload(BaseModel):
 
 
 @router.post("/companies", response_model=CompanyRead, status_code=status.HTTP_201_CREATED)
-def register_company(data: CompanyCreate, db: DbSession):
+def register_company(
+    data: Annotated[
+        CompanyCreate,
+        Body(
+            openapi_examples={
+                "RP KIGALI COLLEGE": {
+                    "summary": "RP KIGALI COLLEGE registration",
+                    "value": {
+                        "company_name": "RP KIGALI COLLEGE",
+                        "registration_number": "RP-KIGALI-COLLEGE-001",
+                        "registration_certificate": "companies/rp-kigali-college-certificate.pdf",
+                        "phone": "+250788000200",
+                        "email": "info@rpkigalicollege.example.com",
+                        "address": "Kigali, Rwanda",
+                        "admin_username": "rp_kigali_admin",
+                        "admin_email": "rp.kigali.admin@example.com",
+                        "admin_national_id": "RP-KIGALI-ADMIN-NID-001",
+                        "admin_password": "ChangeMe123!",
+                    },
+                }
+            },
+        ),
+    ],
+    db: DbSession,
+):
     """Public company registration: creates a PENDING company with its first INACTIVE ADMIN."""
     company = company_service.create_company(
         db,

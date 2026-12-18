@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Body, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -53,7 +53,29 @@ def list_employees(
 
 @router.post("/employees", response_model=EmployeeRead, status_code=status.HTTP_201_CREATED)
 def create_employee(
-    data: EmployeeCreateData,
+    data: Annotated[
+        EmployeeCreateData,
+        Body(
+            openapi_examples={
+                "Gashema": {
+                    "summary": "Gashema ICT employee",
+                    "value": {
+                        "company_id": 1,
+                        "department_id": 7,
+                        "employee_number": "EMP-GASHEMA-ICT-001",
+                        "national_id": "GASHEMA-NID-001",
+                        "first_name": "Gashema",
+                        "last_name": "",
+                        "email": "gashema@example.com",
+                        "phone": "+250788000124",
+                        "position": "ICT Employee",
+                        "salary": 850000,
+                        "employment_date": "2026-01-01",
+                    },
+                }
+            },
+        ),
+    ],
     db: Session = Depends(get_db),
     user=Depends(require_role("ADMIN")),
 ):
