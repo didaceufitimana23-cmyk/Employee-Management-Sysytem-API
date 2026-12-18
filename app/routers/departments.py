@@ -43,7 +43,7 @@ def create_department(
     data: Annotated[
         DepartmentCreate,
         Body(
-            examples={
+            openapi_examples={
                 "HR": {
                     "summary": "Human Resources department",
                     "value": {
@@ -82,7 +82,7 @@ def update_department(
     data: Annotated[
         DepartmentUpdate,
         Body(
-            examples={
+            openapi_examples={
                 "HR": {
                     "summary": "Rename to Human Resources",
                     "value": {
