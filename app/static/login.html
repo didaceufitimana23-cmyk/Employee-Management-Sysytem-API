@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee Management Login</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      background: #eef4ff;
+      color: #16213e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #e9f1ff, #dbeafe 55%, #eef2ff);
+    }
+    main {
+      width: min(100%, 760px);
+      background: white;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 18px 55px rgba(32, 76, 144, .16);
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; }
+    p { margin-top: 0; color: #52627a; }
+    form {
+      display: grid;
+      gap: 14px;
+      margin: 24px 0;
+    }
+    label { display: grid; gap: 6px; font-weight: 700; }
+    input, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #bac7d9;
+      padding: 12px 14px;
+      font: inherit;
+    }
+    button {
+      border: 0;
+      background: #175cd3;
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button.secondary { background: #344054; }
+    button.danger { background: #b42318; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #d0d5dd;
+    }
+    .hidden { display: none; }
+    #status {
+      min-height: 24px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #eff8ff;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    code { background: #e9eef5; padding: 2px 5px; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #d0d5dd; }
+    @media (max-width: 620px) {
+      main { padding: 22px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Employee Management</h1>
+    <p>Demo admin login and department CRUD test.</p>
+
+    <section id="login-section">
+      <form id="login-form">
+        <label>Email
+          <input id="email" type="email" value="demo.admin@example.com" required>
+        </label>
+        <label>Password
+          <input id="password" type="password" value="Password123!" required>
+        </label>
+        <button type="submit">Login with demo account</button>
+      </form>
+    </section>
+
+    <section id="crud-section" class="hidden">
+      <div class="card">
+        <strong>Logged in as:</strong> <span id="profile"></span>
+      </div>
+
+      <div class="grid">
+        <button id="get-button" type="button">GET departments</button>
+        <button id="post-button" type="button">POST department</button>
+        <button id="patch-button" type="button">PATCH department</button>
+        <button id="delete-button" class="danger" type="button">DELETE department</button>
+      </div>
+
+      <div class="card">
+        <p><strong>Test department ID:</strong> <code id="department-id">none</code></p>
+        <button id="run-all" type="button">Run complete GET → POST → PATCH → DELETE test</button>
+      </div>
+
+      <div class="card">
+        <h2>Departments</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Description</th></tr></thead>
+          <tbody id="departments"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="status" role="status">Ready.</div>
+  </main>
+
+  <script>
+    const statusElement = document.getElementById("status");
+    const loginSection = document.getElementById("login-section");
+    const crudSection = document.getElementById("crud-section");
+    const departmentIdElement = document.getElementById("department-id");
+    let profile = null;
+    let testDepartmentId = null;
+
+    function setStatus(message) {
+      statusElement.textContent = message;
+    }
+
+    async function api(path, options = {}) {
+      const token = localStorage.getItem("access_token");
+      const response = await fetch(path, {
+        credentials: "include",
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(options.headers || {}),
+        },
+      });
+      const text = await response.text();
+      let body;
+      try {
+        body = text ? JSON.parse(text) : {};
+      } catch {
+        body = text;
+      }
+      if (!response.ok) {
+        throw new Error(`${response.status} ${response.statusText}: ${JSON.stringify(body)}`);
+      }
+      return body;
+    }
+
+    async function loadProfile() {
+      profile = await api("/api/auth/me");
+      document.getElementById("profile").textContent =
+        `${profile.username} (${profile.email}), company ${profile.company_id}`;
+      loginSection.classList.add("hidden");
+      crudSection.classList.remove("hidden");
+    }
+
+    async function getDepartments() {
+      const data = await api("/api/departments?limit=100&offset=0");
+      const rows = data.items.map((department) => `
+        <tr>
+          <td>${department.department_id}</td>
+          <td>${escapeHtml(department.department_name)}</td>
+          <td>${escapeHtml(department.description || "")}</td>
+        </tr>`).join("");
+      document.getElementById("departments").innerHTML = rows;
+      setStatus(`GET passed: ${data.total} department(s).`);
+      return data;
+    }
+
+    function escapeHtml(value) {
+      const element = document.createElement("div");
+      element.textContent = value;
+      return element.innerHTML;
+    }
+
+    async function postDepartment() {
+      const timestamp = Date.now();
+      const department = await api("/api/departments", {
+        method: "POST",
+        body: JSON.stringify({
+          company_id: profile.company_id,
+          department_name: `Demo CRUD ${timestamp}`,
+          description: "Created by the login-page CRUD test",
+        }),
+      });
+      testDepartmentId = department.department_id;
+      departmentIdElement.textContent = testDepartmentId;
+      setStatus(`POST passed: created department ${testDepartmentId}.`);
+      return department;
+    }
+
+    async function patchDepartment() {
+      if (!testDepartmentId) throw new Error("Create a department first.");
+      const department = await api(`/api/departments/${testDepartmentId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          department_name: `Demo CRUD Updated ${testDepartmentId}`,
+          description: "Updated by the login-page CRUD test",
+        }),
+      });
+      setStatus(`PATCH passed: updated department ${testDepartmentId}.`);
+      return department;
+    }
+
+    async function deleteDepartment() {
+      if (!testDepartmentId) throw new Error("Create a department first.");
+      const result = await api(`/api/departments/${testDepartmentId}`, {
+        method: "DELETE",
+      });
+      setStatus(`DELETE passed: ${result.message}`);
+      testDepartmentId = null;
+      departmentIdElement.textContent = "none";
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setStatus("Logging in...");
+      try {
+        const loginResult = await api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+          }),
+        });
+        localStorage.setItem("access_token", loginResult.access_token);
+        await loadProfile();
+        await getDepartments();
+      } catch (error) {
+        setStatus(`Login failed: ${error.message}`);
+      }
+    });
+
+    document.getElementById("get-button").addEventListener("click", () =>
+      getDepartments().catch((error) => setStatus(`GET failed: ${error.message}`)));
+    document.getElementById("post-button").addEventListener("click", () =>
+      postDepartment().then(getDepartments).catch((error) => setStatus(`POST failed: ${error.message}`)));
+    document.getElementById("patch-button").addEventListener("click", () =>
+      patchDepartment().then(getDepartments).catch((error) => setStatus(`PATCH failed: ${error.message}`)));
+    document.getElementById("delete-button").addEventListener("click", () =>
+      deleteDepartment().then(getDepartments).catch((error) => setStatus(`DELETE failed: ${error.message}`)));
+
+    document.getElementById("run-all").addEventListener("click", async () => {
+      try {
+        setStatus("Running CRUD test...");
+        await getDepartments();
+        await postDepartment();
+        await patchDepartment();
+        await getDepartments();
+        await deleteDepartment();
+        await getDepartments();
+        setStatus("CRUD test passed: GET, POST, PATCH, and DELETE all worked.");
+      } catch (error) {
+        setStatus(`CRUD test failed: ${error.message}`);
+      }
+    });
+
+    loadProfile()
+      .then(getDepartments)
+      .catch(() => setStatus("Login required. Use the demo account below."));
+  </script>
+</body>
+</html>
