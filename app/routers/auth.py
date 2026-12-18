@@ -32,8 +32,8 @@ class RegisterData(BaseModel):
 
 
 class LoginData(BaseModel):
-    email: EmailStr
-    password: str
+    email: EmailStr = Field(examples=["admin23@gmail.com"])
+    password: str = Field(examples=["Admin123!"])
 
 
 class ChangePasswordData(BaseModel):
