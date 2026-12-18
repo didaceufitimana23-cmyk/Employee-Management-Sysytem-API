@@ -5,7 +5,7 @@ These statements are shared by the Alembic migration and by
 database-enforced business rules.
 """
 
-from sqlalchemy import Connection, text
+from sqlalchemy import Connection, inspect, text
 
 UPDATED_AT_TABLES = (
     "company",
@@ -179,9 +179,12 @@ TRIGGERS = (
 
 def install_triggers(connection: Connection) -> None:
     """Create (or replace) the business-rule trigger functions and triggers."""
+    inspector = inspect(connection)
     for statement in TRIGGER_FUNCTIONS:
         connection.execute(text(statement))
     for table, trigger_name, timing, function_name in TRIGGERS:
+        if not inspector.has_table(table):
+            continue
         connection.execute(text(f'DROP TRIGGER IF EXISTS {trigger_name} ON "{table}"'))
         connection.execute(
             text(
