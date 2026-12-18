@@ -85,7 +85,7 @@
 <body>
   <main>
     <h1>Employee Management</h1>
-    <p>Demo admin login and department CRUD test.</p>
+    <p>Admin login and department CRUD test.</p>
 
     <section id="login-section">
       <form id="login-form">
@@ -95,7 +95,7 @@
         <label>Password
           <input id="password" type="password" value="Admin123!" required>
         </label>
-        <button type="submit">Login with demo account</button>
+        <button type="submit">Login as administrator</button>
       </form>
     </section>
 
@@ -193,13 +193,12 @@
     }
 
     async function postDepartment() {
-      const timestamp = Date.now();
       const department = await api("/api/departments", {
         method: "POST",
         body: JSON.stringify({
           company_id: profile.company_id,
-          department_name: `Demo CRUD ${timestamp}`,
-          description: "Created by the login-page CRUD test",
+          department_name: "HR",
+          description: "Human Resources department",
         }),
       });
       testDepartmentId = department.department_id;
@@ -213,8 +212,8 @@
       const department = await api(`/api/departments/${testDepartmentId}`, {
         method: "PATCH",
         body: JSON.stringify({
-          department_name: `Demo CRUD Updated ${testDepartmentId}`,
-          description: "Updated by the login-page CRUD test",
+          department_name: "ICT",
+          description: "Information and Communication Technology department",
         }),
       });
       setStatus(`PATCH passed: updated department ${testDepartmentId}.`);

@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Body, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -40,7 +40,29 @@ def list_departments(
 
 @router.post("/departments", response_model=DepartmentRead, status_code=status.HTTP_201_CREATED)
 def create_department(
-    data: DepartmentCreate,
+    data: Annotated[
+        DepartmentCreate,
+        Body(
+            examples={
+                "HR": {
+                    "summary": "Human Resources department",
+                    "value": {
+                        "company_id": 1,
+                        "department_name": "HR",
+                        "description": "Human Resources department",
+                    },
+                },
+                "ICT": {
+                    "summary": "Information and Communication Technology department",
+                    "value": {
+                        "company_id": 1,
+                        "department_name": "ICT",
+                        "description": "Information and Communication Technology department",
+                    },
+                },
+            }
+        ),
+    ],
     db: Session = Depends(get_db),
     user=Depends(require_role("ADMIN")),
 ):
@@ -57,7 +79,27 @@ def create_department(
 @router.patch("/departments/{department_id}", response_model=DepartmentRead)
 def update_department(
     department_id: int,
-    data: DepartmentUpdate,
+    data: Annotated[
+        DepartmentUpdate,
+        Body(
+            examples={
+                "HR": {
+                    "summary": "Rename to Human Resources",
+                    "value": {
+                        "department_name": "HR",
+                        "description": "Human Resources department",
+                    },
+                },
+                "ICT": {
+                    "summary": "Rename to Information and Communication Technology",
+                    "value": {
+                        "department_name": "ICT",
+                        "description": "Information and Communication Technology department",
+                    },
+                },
+            }
+        ),
+    ],
     db: Session = Depends(get_db),
     user=Depends(require_role("ADMIN")),
 ):
