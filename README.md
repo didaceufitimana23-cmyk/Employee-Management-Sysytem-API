@@ -49,6 +49,7 @@ Get-Content mysql_employee_management.sql -Raw |
 Open:
 
 - Login page: http://127.0.0.1:8000/login
+- Documentation: http://127.0.0.1:8000/documentation
 - Swagger UI: http://127.0.0.1:8000/docs
 - ReDoc: http://127.0.0.1:8000/redoc
 - Health: http://127.0.0.1:8000/health
@@ -83,6 +84,14 @@ Render hosts the API, while MySQL/MariaDB must be hosted by a separate provider.
 
 The database must contain the schema from `mysql_employee_management.sql`.
 Import it to the hosted database before using the API.
+
+## Hosted links
+
+- Hosted system: https://employee-management-sysytem-api.onrender.com/
+- Swagger: https://employee-management-sysytem-api.onrender.com/docs
+- Login and CRUD page: https://employee-management-sysytem-api.onrender.com/login
+- Documentation: https://employee-management-sysytem-api.onrender.com/documentation
+- GitHub: https://github.com/didaceufitimana23-cmyk/Employee-Management-Sysytem-API
 
 ## Main API groups
 

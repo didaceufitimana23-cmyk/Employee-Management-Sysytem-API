@@ -93,6 +93,11 @@ async def login_page():
     return FileResponse(Path(__file__).parent / "static" / "login.html")
 
 
+@app.get("/documentation", include_in_schema=False)
+async def documentation_page():
+    return FileResponse(Path(__file__).parent / "static" / "documentation.html")
+
+
 @app.get("/health", tags=["Health"])
 async def root():
     return {"message": "Api is up and running!"}
