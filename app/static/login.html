@@ -283,10 +283,10 @@
         .then(getDepartments)
         .catch(() => {
           localStorage.removeItem("access_token");
-          setStatus("Login required. Use the demo account below.");
+          setStatus("Login required. Use the administrator account below.");
         });
     } else {
-      setStatus("Login required. Use the demo account below.");
+      setStatus("Login required. Use the administrator account below.");
     }
   </script>
 </body>

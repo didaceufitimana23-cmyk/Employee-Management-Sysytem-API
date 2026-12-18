@@ -168,7 +168,7 @@ Swagger will now send the token to protected endpoints.
 
 ## 7. Department CRUD test
 
-The demo administrator can test the complete department CRUD flow.
+The administrator can test the complete department CRUD flow.
 
 ### GET departments
 
@@ -196,8 +196,8 @@ Example body:
 ```json
 {
   "company_id": 1,
-  "department_name": "Operations",
-  "description": "Operations department"
+  "department_name": "HR",
+  "description": "Human Resources department"
 }
 ```
 
@@ -213,8 +213,8 @@ Example body:
 
 ```json
 {
-  "department_name": "Operations Updated",
-  "description": "Updated operations department"
+  "department_name": "ICT",
+  "description": "Information and Communication Technology department"
 }
 ```
 
