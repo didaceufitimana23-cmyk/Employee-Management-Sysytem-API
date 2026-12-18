@@ -274,9 +274,16 @@
       }
     });
 
-    loadProfile()
-      .then(getDepartments)
-      .catch(() => setStatus("Login required. Use the demo account below."));
+    if (localStorage.getItem("access_token")) {
+      loadProfile()
+        .then(getDepartments)
+        .catch(() => {
+          localStorage.removeItem("access_token");
+          setStatus("Login required. Use the demo account below.");
+        });
+    } else {
+      setStatus("Login required. Use the demo account below.");
+    }
   </script>
 </body>
 </html>
